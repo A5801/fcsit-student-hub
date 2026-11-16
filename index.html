@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCSIT Student Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: login = two-panel split; hub = left sidebar nav + content column of cards. UM navy with a gold accent. */
+:root{
+  --ink:#16203a; --muted:#5b6478; --bg:#f3f5f9; --surface:#ffffff; --line:#dfe3ec;
+  --navy:#1b2a5a; --navy-2:#2a3d7a; --gold:#c99a2e; --gold-soft:#fbf3df;
+  --ok:#1f7a4d; --ok-soft:#e3f4ea; --warn:#a96a00; --warn-soft:#fff2d6; --bad:#b3261e; --bad-soft:#fde7e5; --info:#2459b8; --info-soft:#e5eefc;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#e7eaf2; --muted:#a3abbe; --bg:#0f1424; --surface:#171e33; --line:#2a3350;
+    --navy:#8fa6ea; --navy-2:#b3c3f2; --gold:#e3b85a; --gold-soft:#2e2717;
+    --ok:#5cc08b; --ok-soft:#173226; --warn:#e6ae4a; --warn-soft:#33270f; --bad:#f08a82; --bad-soft:#3a1a18; --info:#8db2f5; --info-soft:#172a4a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#e7eaf2; --muted:#a3abbe; --bg:#0f1424; --surface:#171e33; --line:#2a3350;
+  --navy:#8fa6ea; --navy-2:#b3c3f2; --gold:#e3b85a; --gold-soft:#2e2717;
+  --ok:#5cc08b; --ok-soft:#173226; --warn:#e6ae4a; --warn-soft:#33270f; --bad:#f08a82; --bad-soft:#3a1a18; --info:#8db2f5; --info-soft:#172a4a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:28px} h2{font-size:20px} h3{font-size:16px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.hidden{display:none !important}
+
+/* buttons & fields */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--navy-2)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0f1424}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0f1424}}
+.btn.primary:hover{background:var(--navy-2)}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;font-weight:500;font-size:14px;margin-bottom:5px}
+.field{display:flex;flex-direction:column}
+input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+textarea{min-height:90px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+@media (max-width:640px){.form-grid{grid-template-columns:1fr}}
+
+/* pills */
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--ok-soft);color:var(--ok)}
+.p-warn{background:var(--warn-soft);color:var(--warn)}
+.p-bad{background:var(--bad-soft);color:var(--bad)}
+.p-info{background:var(--info-soft);color:var(--info)}
+.p-gold{background:var(--gold-soft);color:var(--gold)}
+
+/* ---------- LOGIN ---------- */
+#login{min-height:100%;display:grid;grid-template-columns:1.05fr 1fr}
+.login-brand{background:#1b2a5a;color:#eef1fa;padding:48px 56px;display:flex;flex-direction:column;gap:28px;justify-content:center}
+.crest{display:flex;align-items:center;gap:12px}
+.crest-mark{width:44px;height:44px;border-radius:10px;background:#c99a2e;color:#1b2a5a;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:18px}
+.login-brand h1{font-size:38px;line-height:1.1;color:#fff}
+.login-brand .lead{color:#c7cee3;max-width:46ch}
+.brand-list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.brand-list li{display:flex;gap:12px;align-items:flex-start}
+.brand-list .dot{flex:none;width:26px;height:26px;border-radius:7px;background:rgba(201,154,46,.2);color:#e3b85a;display:grid;place-items:center;font-size:13px;font-weight:700}
+.brand-list b{color:#fff;font-weight:600}
+.brand-list span{color:#c7cee3}
+.brand-foot{color:#97a1c0;font-size:13px}
+.login-panel{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.login-card{width:100%;max-width:400px;display:flex;flex-direction:column;gap:18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--line);padding:4px;border-radius:9px;gap:4px}
+.seg button{border:0;background:transparent;padding:8px;border-radius:7px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.err{background:var(--bad-soft);color:var(--bad);padding:9px 12px;border-radius:8px;font-size:14px}
+.demo-box{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:8px;font-size:13px}
+.demo-box code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--bg);padding:1px 5px;border-radius:4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+@media (max-width:860px){#login{grid-template-columns:1fr}.login-brand{padding:32px 24px}.login-brand h1{font-size:30px}}
+
+/* ---------- HUB ---------- */
+#hub{min-height:100%;display:grid;grid-template-columns:240px 1fr}
+.side{background:var(--surface);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow:auto}
+.side .crest{padding:0 8px}
+.side .crest-mark{width:36px;height:36px;font-size:15px}
+.nav-group{display:flex;flex-direction:column;gap:2px}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 10px 4px;font-weight:600}
+.nav-btn{display:flex;justify-content:space-between;align-items:center;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--ink)}
+.nav-btn:hover{background:var(--bg)}
+.nav-btn.on{background:var(--gold-soft);color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--gold)}
+.badge{background:var(--navy);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:600}
+:root[data-theme="dark"] .badge{color:#0f1424}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .badge{color:#0f1424}}
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 28px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:5}
+.who{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px}
+:root[data-theme="dark"] .avatar{color:#0f1424}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .avatar{color:#0f1424}}
+.content{padding:26px 28px 60px;display:flex;flex-direction:column;gap:22px;max-width:1180px;width:100%}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:1050px){.grid-4{grid-template-columns:1fr 1fr}.grid-3{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){#hub{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.side .crest{display:none}.nav-group{flex-direction:row}.nav-label{display:none}.nav-btn{white-space:nowrap}.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.content,.topbar{padding-left:16px;padding-right:16px}}
+.action{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:118px}
+.action:hover{border-color:var(--gold);box-shadow:0 2px 10px rgba(27,42,90,.08)}
+.action .ico{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold)}
+.action b{font-family:var(--display);font-size:16px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li .t{font-weight:500}
+.ann-date{flex:none;width:48px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:4px 0;line-height:1.15}
+.ann-date b{display:block;font-family:var(--display);font-size:18px}
+.ann-date span{font-size:11px;text-transform:uppercase;color:var(--muted)}
+.welcome{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--display);font-size:26px}
+
+/* timeline */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.step{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
+.step .bar{height:6px;border-radius:3px;background:var(--line)}
+.step.done .bar{background:var(--ok)}
+.step.now .bar{background:var(--gold)}
+.step.done,.step.now{color:var(--ink)}
+.req{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+
+/* items */
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.item{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;background:var(--surface)}
+.thumb{height:110px;display:grid;place-items:center;background:var(--bg);border-bottom:1px solid var(--line);color:var(--navy-2)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.item-body{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.item-body .meta{font-size:13px;color:var(--muted)}
+.item-foot{padding:0 14px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme="dark"] .chip.on{color:#0f1424}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip.on{color:#0f1424}}
+
+/* slots */
+.days{display:flex;gap:8px;flex-wrap:wrap}
+.day{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:center;min-width:76px}
+.day.on{border-color:var(--gold);background:var(--gold-soft);font-weight:600}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.slot{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px;cursor:pointer;font-variant-numeric:tabular-nums}
+.slot.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme="dark"] .slot.on{color:#0f1424}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .slot.on{color:#0f1424}}
+.slot:disabled{text-decoration:line-through;opacity:.45;cursor:not-allowed}
+
+/* faq */
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:500}
+details p{margin-top:8px;color:var(--muted)}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:grid;grid-template-columns:minmax(150px,240px) 1fr 44px;gap:12px;align-items:center;font-size:14px}
+.bar-track{height:14px;background:var(--bg);border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.bar-fill{height:100%;background:var(--navy-2);border-radius:3px}
+.bar-fill.hi{background:var(--gold)}
+@media (max-width:640px){.bar-row{grid-template-columns:1fr 44px}.bar-row .bar-track{grid-column:1/-1;grid-row:2}}
+
+/* modal + toast */
+.scrim{position:fixed;inset:0;background:rgba(10,14,28,.5);display:grid;place-items:center;padding:16px;z-index:20}
+.modal{background:var(--surface);border-radius:12px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px;border:1px solid var(--line)}
+.letter{background:#fff;color:#1a1a1a;border:1px solid #d8d8d8;border-radius:6px;padding:26px;font-family:Georgia,"Times New Roman",serif;font-size:14px;line-height:1.6;display:flex;flex-direction:column;gap:12px}
+.letter .lh{display:flex;justify-content:space-between;border-bottom:2px solid #1b2a5a;padding-bottom:10px}
+.letter .lh b{color:#1b2a5a;font-family:var(--display)}
+.verify{border:1px solid #c99a2e;background:#fbf3df;border-radius:6px;padding:8px 10px;font-family:var(--body);font-size:12.5px;color:#4d3a0a}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:30;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-top:0}
+@media (prefers-reduced-motion: no-preference){.action,.btn,.chip{transition:border-color .15s, background .15s, box-shadow .15s}}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="login">
+  <div class="login-brand">
+    <div class="crest"><div class="crest-mark">UM</div><div><b style="color:#fff">FCSIT Student Hub</b><div class="small" style="color:#97a1c0">Faculty of Computer Science &amp; Information Technology</div></div></div>
+    <h1>The faculty office and Lost &amp; Found, in one place.</h1>
+    <p class="lead">Request official letters, track every request, book a counter slot instead of queueing, and report or claim lost items around FCSIT.</p>
+    <ul class="brand-list">
+      <li><div class="dot">1</div><div><b>e-Counter.</b> <span>Request letters online and download them when they are ready.</span></div></li>
+      <li><div class="dot">2</div><div><b>Status tracking.</b> <span>See where each request is, from submitted to ready for collection.</span></div></li>
+      <li><div class="dot">3</div><div><b>Lost &amp; Found.</b> <span>Search found items and claim them with proof of ownership.</span></div></li>
+    </ul>
+    <p class="brand-foot">WIA2006 prototype by Group SAD GUYS. Demo data only.</p>
+  </div>
+  <div class="login-panel">
+    <form class="login-card" id="loginForm" novalidate>
+      <div>
+        <h2>Sign in</h2>
+        <p class="muted small" style="margin-top:4px">Student course prototype, not an official UM system. Use the demo accounts below and never enter your real password.</p>
+      </div>
+      <div class="seg" role="tablist" aria-label="Account type">
+        <button type="button" id="roleStudent" class="on" role="tab" aria-selected="true">Student</button>
+        <button type="button" id="roleAdmin" role="tab" aria-selected="false">Faculty office</button>
+      </div>
+      <div id="loginErr" class="err hidden" role="alert"></div>
+      <div class="field"><label for="email">UM email</label><input type="email" id="email" placeholder="matric@siswa.um.edu.my" autocomplete="username"></div>
+      <div class="field"><label for="pw">Password</label><input type="password" id="pw" placeholder="Password" autocomplete="current-password"></div>
+      <div class="row between small"><label class="row" style="margin:0;font-weight:400;gap:6px" for="remember"><input type="checkbox" id="remember" checked> Keep me signed in</label><a href="#" id="forgot" style="color:var(--navy-2)">Forgot password?</a></div>
+      <button class="btn primary" type="submit" style="justify-content:center;padding:11px">Sign in</button>
+      <div class="demo-box">
+        <b>Demo accounts</b>
+        <div class="row between"><span>Student: <code>24012345@siswa.um.edu.my</code> / <code>demo123</code></span><button type="button" class="btn small" id="fillStudent">Use</button></div>
+        <div class="row between"><span>Office: <code>office.fcsit@um.edu.my</code> / <code>demo123</code></span><button type="button" class="btn small" id="fillAdmin">Use</button></div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ================= HUB ================= -->
+<section id="hub" class="hidden">
+  <aside class="side">
+    <div class="crest"><div class="crest-mark">UM</div><div><b>FCSIT Hub</b><div class="small muted">Student services</div></div></div>
+    <nav class="nav-group" id="navMain"></nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div><b id="pageTitle" style="font-family:var(--display);font-size:18px">Home</b></div>
+      <div class="who">
+        <div style="text-align:right" class="small"><b id="whoName"></b><div class="muted" id="whoSub"></div></div>
+        <div class="avatar" id="whoInit"></div>
+        <button class="btn small ghost" id="logout">Sign out</button>
+      </div>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</section>
+
+<div id="modalRoot"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------------- icons ---------------- */
+const I = {
+  doc:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
+  track:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  cal:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  chat:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  swap:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>',
+  flag:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>'
+};
+const CAT_ICON = {
+  Electronics:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M2 20h20"/></svg>',
+  Cards:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="12" r="2"/><path d="M13 11h5M13 14h3"/></svg>',
+  Bottles:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2h4v3l1.5 2v13a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V7L10 5z"/></svg>',
+  Keys:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2 2M15 8l2 2"/></svg>',
+  Books:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg>',
+  "Lab kits":'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="1.5"/><circle cx="9" cy="8" r="1"/><circle cx="15" cy="8" r="1"/><path d="M8 13h8M8 16h8"/></svg>',
+  Others:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>'
+};
+
+/* ---------------- data ---------------- */
+const USERS = {
+  "24012345@siswa.um.edu.my":{pw:"demo123",role:"student",name:"Nur Aina Binti Hassan",sub:"Year 2 · Software Engineering",init:"NA"},
+  "office.fcsit@um.edu.my":{pw:"demo123",role:"admin",name:"FCSIT Faculty Office",sub:"Administrator",init:"FO"}
+};
+const LETTER_TYPES = ["Confirmation of student status","Industrial training (LI) support letter","Visa / immigration support letter","Scholarship or sponsor verification","Official transcript request"];
+const STEPS = ["Submitted","Under review","Approved","Ready"];
+const S = {
+  user:null, view:"home",
+  requests:[
+    {id:"REQ-2611-0142",type:"Industrial training (LI) support letter",purpose:"Application to Grab Malaysia internship",lang:"English",date:"10 Nov 2026",step:3,code:"FCSIT-7Q4K-2611"},
+    {id:"REQ-2611-0187",type:"Confirmation of student status",purpose:"PTPTN loan renewal",lang:"Malay",date:"13 Nov 2026",step:1,code:null},
+    {id:"REQ-2610-0093",type:"Scholarship or sponsor verification",purpose:"Yayasan scholarship semester report",lang:"English",date:"21 Oct 2026",step:3,code:"FCSIT-M2X8-2610"}
+  ],
+  bookings:[{date:"Wed 18 Nov",time:"10:30",reason:"Collect stamped LI form"}],
+  questions:[
+    {subj:"Add/drop deadline for Semester 2",msg:"Is the add/drop period still two weeks after classes start?",date:"12 Nov",reply:"Yes. Add/drop for Semester 2 closes on Friday of Week 2 (13 Mar 2027). Late changes need the Deputy Dean's approval."}
+  ],
+  items:[
+    {id:1,kind:"Found",name:"Black HP laptop charger",cat:"Electronics",loc:"Makmal 3, Block B",date:"14 Nov",status:"Available",desc:"65W charger left on the bench after the WIA2006 lab."},
+    {id:2,kind:"Found",name:"UM matric card",cat:"Cards",loc:"Cafeteria FCSIT",date:"15 Nov",status:"Available",desc:"Student card, name partly hidden for privacy."},
+    {id:3,kind:"Found",name:"Blue Hydro Flask bottle",cat:"Bottles",loc:"Bilik Kuliah DK1",date:"13 Nov",status:"Claim pending",desc:"Stickers on the side, dented at the base."},
+    {id:4,kind:"Lost",name:"Car keys with Perodua remote",cat:"Keys",loc:"Car park near Block A",date:"12 Nov",status:"Searching",desc:"Red lanyard with a plain silver keychain."},
+    {id:5,kind:"Found",name:"Logitech wireless mouse",cat:"Electronics",loc:"Library level 2",date:"11 Nov",status:"Available",desc:"Grey M185, USB receiver inside."},
+    {id:6,kind:"Found",name:"Calculus textbook (Stewart)",cat:"Books",loc:"Security booth, main gate",date:"9 Nov",status:"Returned",desc:"Name written inside the cover."},
+    {id:7,kind:"Lost",name:"AirPods case (white)",cat:"Electronics",loc:"Bilik Tutorial 2",date:"15 Nov",status:"Searching",desc:"Case only, small scratch on the lid."},
+    {id:8,kind:"Found",name:"Arduino Uno starter kit",cat:"Lab kits",loc:"Makmal IoT",date:"10 Nov",status:"Available",desc:"Box with breadboard and jumper wires."},
+    {id:9,kind:"Found",name:"Umbrella (navy, folding)",cat:"Others",loc:"Lobby, Block A",date:"16 Nov",status:"Available",desc:"Left at the entrance during the afternoon rain."}
+  ],
+  exchange:[
+    {id:1,name:"Database Systems (Connolly) 6th ed.",cat:"Books",course:"WIA1003",owner:"Year 3 student",cond:"Good",status:"Available"},
+    {id:2,name:"Raspberry Pi 4 kit with case",cat:"Lab kits",course:"WIA2004",owner:"Year 4 student",cond:"Like new",status:"Available"},
+    {id:3,name:"Discrete Mathematics (Rosen)",cat:"Books",course:"WIX1002",owner:"Year 2 student",cond:"Highlighted",status:"Requested"},
+    {id:4,name:"Multimeter + breadboard set",cat:"Lab kits",course:"WIA1006",owner:"Year 3 student",cond:"Good",status:"Available"}
+  ],
+  claims:[
+    {id:"CLM-031",item:3,by:"Wong Wei Xin",proof:"Has a NASA sticker and a crack under the lid. Lost after Tuesday 2pm lecture.",status:"Pending"}
+  ]
+};
+const ANN = [
+  {d:"20",m:"Nov",t:"Industrial training applications close",s:"Submit the LI form and support letter request before 5pm."},
+  {d:"27",m:"Nov",t:"Final exam timetable released",s:"Check MAYA. Clash reports to the faculty office within 3 days."},
+  {d:"04",m:"Dec",t:"Counter closed for staff training",s:"Online requests are still processed. Collection resumes 5 Dec."}
+];
+const FAQ = [
+  {q:"How long does a confirmation of student status letter take?",a:"Usually 2 working days after approval. You will see it move to Ready in My requests, and you can download it from there."},
+  {q:"How do I request an industrial training (LI) support letter?",a:"Choose Request a letter, pick Industrial training support letter, and give the company name in the purpose field. Your supervisor's details are not needed at this stage."},
+  {q:"Can a company check that my letter is genuine?",a:"Yes. Every downloaded letter has a verification code. The company can enter it on the faculty verification page or email the office."},
+  {q:"What is the add/drop deadline?",a:"Friday of Week 2 of each semester. After that you need approval from the Deputy Dean (Undergraduate)."},
+  {q:"Where do I collect items from Lost & Found?",a:"From the faculty office counter, Block A level 1, after your claim is approved. Bring your matric card."},
+  {q:"What proof do I need to claim a lost item?",a:"Describe something only the owner would know, such as marks, stickers, contents or where and when you lost it. The office checks it before release."},
+  {q:"Can I book a counter slot instead of queueing?",a:"Yes. Use Book a counter slot. Each slot is 15 minutes, Monday to Friday, 9:00 to 12:00 and 2:30 to 4:30."},
+  {q:"Can I request a letter in Malay?",a:"Yes. Every letter can be issued in English or Bahasa Melayu. Choose the language on the request form."}
+];
+/* Survey results computed from the group's Google Form export (20 responses, 16 Nov 2026). */
+const SURVEY = {
+  n:20, likely:4.85,
+  pains:[["Hard to find procedures and deadlines",4.70],["Documents take too long",4.60],["Don't know request status",4.60],["Long queues at the counter",4.45]],
+  useful:[["Request letters online and download",4.60],["Track status and get notified",4.60],["Send questions to the office online",3.60],["Search an FAQ",3.55]],
+  top:[["Request letters online",12],["Track request status",5],["Send questions online",1],["No answer",2]],
+  extras:[["Deadline reminders and announcements",9],["Book a counter slot",9],["QR code on letters",6],["History of past requests",6],["Malay and English options",5],["AI chatbot",2]]
+};
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastT;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.remove("hidden");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hidden"),2600);}
+function modal(html){const r=$("#modalRoot");r.innerHTML='<div class="scrim" id="scrim"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';$("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim"||e.target.dataset.close!==undefined)closeModal();});}
+function closeModal(){$("#modalRoot").innerHTML="";}
+function today(){const d=new Date();return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});}
+function stepPill(step){return ['<span class="pill p-info">Submitted</span>','<span class="pill p-warn">Under review</span>','<span class="pill p-gold">Approved</span>','<span class="pill p-ok">Ready to download</span>'][step];}
+function itemPill(s){const m={"Available":"p-ok","Claim pending":"p-warn","Searching":"p-info","Returned":"p-gold","Requested":"p-warn"};return '<span class="pill '+(m[s]||"p-info")+'">'+esc(s)+'</span>';}
+function rnd(n){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
+
+/* ---------------- login ---------------- */
+let role="student";
+function setRole(r){role=r;$("#roleStudent").classList.toggle("on",r==="student");$("#roleAdmin").classList.toggle("on",r==="admin");$("#roleStudent").setAttribute("aria-selected",r==="student");$("#roleAdmin").setAttribute("aria-selected",r==="admin");$("#email").placeholder=r==="student"?"matric@siswa.um.edu.my":"name@um.edu.my";}
+$("#roleStudent").onclick=()=>setRole("student");
+$("#roleAdmin").onclick=()=>setRole("admin");
+$("#fillStudent").onclick=()=>{setRole("student");$("#email").value="24012345@siswa.um.edu.my";$("#pw").value="demo123";};
+$("#fillAdmin").onclick=()=>{setRole("admin");$("#email").value="office.fcsit@um.edu.my";$("#pw").value="demo123";};
+$("#forgot").onclick=e=>{e.preventDefault();showErr("Password resets go through UM's SSO. For this demo, use the accounts below.");};
+function showErr(m){const e=$("#loginErr");e.textContent=m;e.classList.remove("hidden");}
+$("#loginForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const em=$("#email").value.trim().toLowerCase(), pw=$("#pw").value;
+  if(!em||!pw) return showErr("Enter your UM email and password.");
+  if(!/@(siswa\.)?um\.edu\.my$/.test(em)) return showErr("Use your UM email, ending in @siswa.um.edu.my or @um.edu.my.");
+  const u=USERS[em];
+  if(!u||u.pw!==pw) return showErr("That email and password don't match. Try a demo account below.");
+  if(u.role!==role) return showErr(u.role==="admin"?"This is a faculty office account. Switch to Faculty office above.":"This is a student account. Switch to Student above.");
+  $("#loginErr").classList.add("hidden");
+  S.user=u; S.view=u.role==="admin"?"admin":"home";
+  $("#login").classList.add("hidden"); $("#hub").classList.remove("hidden");
+  $("#whoName").textContent=u.name; $("#whoSub").textContent=u.sub; $("#whoInit").textContent=u.init;
+  render();
+});
+$("#logout").onclick=()=>{S.user=null;$("#hub").classList.add("hidden");$("#login").classList.remove("hidden");$("#pw").value="";window.scrollTo(0,0);};
+
+/* ---------------- nav ---------------- */
+function navDef(){
+  const pendingClaims=S.claims.filter(c=>c.status==="Pending").length;
+  const pendingReq=S.requests.filter(r=>r.step<3).length;
+  const ready=S.requests.filter(r=>r.step===3).length;
+  const g=[];
+  if(S.user.role==="student"){
+    g.push({label:"",items:[["home","Home"]]});
+    g.push({label:"e-Counter",items:[["letter","Request a letter"],["requests","My requests",ready],["book","Book a counter slot"],["ask","Ask the office"],["faq","FAQ"]]});
+  } else {
+    g.push({label:"Faculty office",items:[["admin","Office dashboard",pendingReq+pendingClaims],["faq","FAQ"]]});
+  }
+  g.push({label:"Lost & Found",items:[["browse","Browse items"],["report","Report an item"],["exchange","Item exchange"]]});
+  g.push({label:"Project",items:[["survey","Survey results"]]});
+  return g;
+}
+const TITLES={home:"Home",letter:"Request a letter",requests:"My requests",book:"Book a counter slot",ask:"Ask the office",faq:"FAQ",browse:"Browse Lost & Found",report:"Report an item",exchange:"Item exchange",survey:"Survey results",admin:"Office dashboard"};
+function renderNav(){
+  $("#navMain").innerHTML=navDef().map(g=>(g.label?'<div class="nav-label" style="margin-top:10px">'+esc(g.label)+'</div>':'')+g.items.map(([k,l,b])=>'<button class="nav-btn'+(S.view===k?' on':'')+'" data-go="'+k+'"><span>'+esc(l)+'</span>'+(b?'<span class="badge">'+b+'</span>':'')+'</button>').join("")).join("");
+}
+function go(v){S.view=v;render();window.scrollTo(0,0);}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){e.preventDefault();go(b.dataset.go);}});
+
+function render(){renderNav();$("#pageTitle").textContent=TITLES[S.view];const f=VIEWS[S.view];$("#view").innerHTML=f();if(BIND[S.view])BIND[S.view]();}
+
+/* ---------------- views ---------------- */
+const VIEWS={}, BIND={};
+
+VIEWS.home=()=>{
+  const active=S.requests.filter(r=>r.step<3), ready=S.requests.filter(r=>r.step===3);
+  const first=S.user.name.split(" ")[0];
+  return `
+  <div class="welcome">
+    <div><p class="muted small">${esc(today())}</p><h1>Good to see you, ${esc(first)}</h1></div>
+    <div class="row" style="gap:28px">
+      <div class="stat"><b class="num">${active.length}</b><span class="muted small">Requests in progress</span></div>
+      <div class="stat"><b class="num">${ready.length}</b><span class="muted small">Letters ready</span></div>
+      <div class="stat"><b class="num">${S.bookings.length}</b><span class="muted small">Counter bookings</span></div>
+    </div>
+  </div>
+  <div class="grid-4">
+    <button class="action" data-go="letter"><span class="ico">${I.doc}</span><b>Request a letter</b><span class="muted small">Status, LI, visa or scholarship letters</span></button>
+    <button class="action" data-go="requests"><span class="ico">${I.track}</span><b>Track my requests</b><span class="muted small">See each step and download</span></button>
+    <button class="action" data-go="book"><span class="ico">${I.cal}</span><b>Book a counter slot</b><span class="muted small">Skip the queue at the office</span></button>
+    <button class="action" data-go="browse"><span class="ico">${I.search}</span><b>Lost something?</b><span class="muted small">Search found items at FCSIT</span></button>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="row between"><h2>My requests</h2><button class="btn small" data-go="requests">View all</button></div>
+      <div class="list">${S.requests.slice(0,4).map(r=>`<div class="li"><div><div class="t">${esc(r.type)}</div><div class="muted small num">${esc(r.id)} · ${esc(r.date)}</div></div>${stepPill(r.step)}</div>`).join("")}</div>
+    </div>
+    <div class="card">
+      <div class="row between"><h2>Deadlines and announcements</h2><span class="pill p-gold">${ANN.length} upcoming</span></div>
+      <div class="list">${ANN.map(a=>`<div class="li" style="justify-content:flex-start"><div class="ann-date"><b class="num">${a.d}</b><span>${a.m}</span></div><div><div class="t">${esc(a.t)}</div><div class="muted small">${esc(a.s)}</div></div></div>`).join("")}</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="row between"><h2>Recently found at FCSIT</h2><button class="btn small" data-go="browse">Browse all</button></div>
+      <div class="list">${S.items.filter(i=>i.kind==="Found"&&i.status==="Available").slice(0,4).map(i=>`<div class="li"><div><div class="t">${esc(i.name)}</div><div class="muted small">${esc(i.loc)} · ${esc(i.date)}</div></div>${itemPill(i.status)}</div>`).join("")}</div>
+    </div>
+    <div class="card">
+      <div class="row between"><h2>Upcoming counter booking</h2><button class="btn small" data-go="book">Book another</button></div>
+      ${S.bookings.length?`<div class="list">${S.bookings.map(b=>`<div class="li"><div><div class="t num">${esc(b.date)}, ${esc(b.time)}</div><div class="muted small">${esc(b.reason)}</div></div><span class="pill p-ok">Confirmed</span></div>`).join("")}</div>`:'<div class="empty">No bookings yet.</div>'}
+      <p class="muted small">Faculty office counter, Block A level 1. Bring your matric card.</p>
+    </div>
+  </div>`;
+};
+
+VIEWS.letter=()=>`
+  <div class="card" style="max-width:760px">
+    <div><h2>Request an official letter</h2><p class="muted small" style="margin-top:4px">The office reviews requests within 1 to 2 working days. You can download the letter once it is ready.</p></div>
+    <form id="letterForm" class="form-grid" novalidate>
+      <div class="field full"><label for="lt">Letter type</label><select id="lt">${LETTER_TYPES.map(t=>`<option>${esc(t)}</option>`).join("")}</select></div>
+      <div class="field full"><label for="lp">Purpose</label><input type="text" id="lp" placeholder="For example: internship application to Petronas Digital"></div>
+      <div class="field"><label for="ll">Language</label><select id="ll"><option>English</option><option>Malay</option></select></div>
+      <div class="field"><label for="lc">Copies</label><select id="lc"><option>1</option><option>2</option><option>3</option></select></div>
+      <div class="field full"><label for="ln">Notes for the office (optional)</label><textarea id="ln" placeholder="Anything the office should know"></textarea></div>
+      <div id="letterErr" class="err hidden full"></div>
+      <div class="full row"><button class="btn primary" type="submit">Submit request</button><button class="btn ghost" type="button" data-go="home">Cancel</button></div>
+    </form>
+  </div>`;
+BIND.letter=()=>{
+  $("#letterForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const p=$("#lp").value.trim();
+    if(p.length<4){const er=$("#letterErr");er.textContent="Tell the office what the letter is for.";er.classList.remove("hidden");return;}
+    const id="REQ-2611-0"+(200+S.requests.length);
+    S.requests.unshift({id,type:$("#lt").value,purpose:p,lang:$("#ll").value,date:today(),step:0,code:null});
+    toast("Request "+id+" submitted");
+    go("requests");
+  });
+};
+
+VIEWS.requests=()=>`
+  <div class="row between"><p class="muted">Every request you've made, newest first. Letters marked Ready can be downloaded.</p><button class="btn primary" data-go="letter">New request</button></div>
+  ${S.requests.map(r=>`
+  <div class="req">
+    <div class="row between">
+      <div><b>${esc(r.type)}</b><div class="muted small num">${esc(r.id)} · submitted ${esc(r.date)} · ${esc(r.lang)}</div></div>
+      ${stepPill(r.step)}
+    </div>
+    <div class="muted small">Purpose: ${esc(r.purpose)}</div>
+    <div class="steps">${STEPS.map((s,i)=>`<div class="step ${i<r.step?'done':i===r.step?(r.step===3?'done':'now'):''}"><div class="bar"></div>${s}</div>`).join("")}</div>
+    ${r.step===3?`<div class="row"><button class="btn small primary" data-view-letter="${esc(r.id)}">${I.doc} View and download letter</button><span class="muted small num">Verification code ${esc(r.code)}</span></div>`:''}
+  </div>`).join("")}`;
+BIND.requests=()=>{document.querySelectorAll("[data-view-letter]").forEach(b=>b.onclick=()=>showLetter(b.dataset.viewLetter));};
+function showLetter(id){
+  const r=S.requests.find(x=>x.id===id);const u=USERS["24012345@siswa.um.edu.my"];
+  const ms=r.lang==="Malay";
+  modal(`
+    <div class="row between"><h2>${esc(r.type)}</h2><button class="btn small ghost" data-close>Close</button></div>
+    <div class="letter" style="position:relative"><div style="position:absolute;top:40%;left:0;right:0;text-align:center;transform:rotate(-18deg);font:700 34px var(--display);color:rgba(179,38,30,.18);pointer-events:none">SAMPLE · PROTOTYPE</div>
+      <div class="lh"><div><b>Universiti Malaya</b><div style="font-size:12px">Faculty of Computer Science &amp; Information Technology</div></div><div style="font-size:12px;text-align:right">Ref: ${esc(r.id)}<br>${esc(r.date)}</div></div>
+      <p>${ms?"Kepada Sesiapa Yang Berkenaan,":"To Whom It May Concern,"}</p>
+      <p><b>${esc(r.type.toUpperCase())}</b></p>
+      <p>${ms?`Dengan ini disahkan bahawa <b>${esc(u.name)}</b> (No. Matrik 24012345) ialah pelajar berdaftar sepenuh masa di Fakulti Sains Komputer dan Teknologi Maklumat, Universiti Malaya, bagi Semester 1, Sesi 2026/2027.`:`This is to confirm that <b>${esc(u.name)}</b> (Matric No. 24012345) is a registered full-time student of the Faculty of Computer Science &amp; Information Technology, Universiti Malaya, for Semester 1, Session 2026/2027.`}</p>
+      <p>${ms?"Surat ini dikeluarkan atas permintaan pelajar untuk tujuan: ":"This letter is issued at the student's request for the purpose of: "}${esc(r.purpose)}.</p>
+      <p>${ms?"Sekian, terima kasih.":"Thank you."}<br><br><i>Deputy Dean (Undergraduate)</i><br>FCSIT, Universiti Malaya</p>
+      <div class="verify">Verification code <b>${esc(r.code)}</b>. Employers can confirm this letter with the faculty office.</div>
+    </div>
+    <div class="row"><button class="btn primary" id="dlBtn">Download PDF</button><button class="btn" id="copyCode">Copy verification code</button></div>
+    <p class="muted small">In this prototype, download is simulated. The final system will generate a signed PDF.</p>`);
+  $("#dlBtn").onclick=()=>toast("Download simulated in the prototype");
+  $("#copyCode").onclick=async()=>{try{await navigator.clipboard.writeText(r.code);toast("Code copied");}catch(_){toast("Code: "+r.code);}};
+}
+
+/* counter booking */
+let bookDay=0, bookSlot=null;
+function nextWeekdays(n){const out=[];const d=new Date();d.setDate(d.getDate()+1);while(out.length<n){if(d.getDay()!==0&&d.getDay()!==6)out.push(new Date(d));d.setDate(d.getDate()+1);}return out;}
+const SLOTS=["09:00","09:15","09:30","09:45","10:00","10:15","10:30","10:45","11:00","11:15","11:30","11:45","14:30","14:45","15:00","15:15","15:30","15:45","16:00","16:15"];
+function takenFor(i){const seed=[[1,4,9,13],[0,6,7,15,18],[2,3,10,16],[5,8,11,12,19],[1,14,17]];return seed[i%5];}
+VIEWS.book=()=>{
+  const days=nextWeekdays(5);
+  const lbl=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  const taken=takenFor(bookDay);
+  return `
+  <div class="card" style="max-width:820px">
+    <div><h2>Book a counter slot</h2><p class="muted small" style="margin-top:4px">Each slot is 15 minutes at the faculty office counter. Arrive at your time and skip the queue.</p></div>
+    <div><label>Day</label><div class="days">${days.map((d,i)=>`<button class="day${i===bookDay?' on':''}" data-day="${i}">${esc(lbl(d))}</button>`).join("")}</div></div>
+    <div><label>Time</label><div class="slots">${SLOTS.map((s,i)=>`<button class="slot${bookSlot===s?' on':''}" data-slot="${s}" ${taken.includes(i)?'disabled aria-label="'+s+' taken"':''}>${s}</button>`).join("")}</div><p class="muted small" style="margin-top:6px">Crossed-out slots are already taken.</p></div>
+    <div class="field"><label for="br">Reason for visit</label><select id="br"><option>Collect a letter or document</option><option>Get a form stamped or signed</option><option>Course registration issue</option><option>Collect a Lost &amp; Found item</option><option>Other</option></select></div>
+    <div class="row"><button class="btn primary" id="bookBtn" ${bookSlot?'':'disabled'}>Confirm booking${bookSlot?' for '+esc(lbl(days[bookDay]))+', '+bookSlot:''}</button></div>
+  </div>`;
+};
+BIND.book=()=>{
+  document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{bookDay=+b.dataset.day;bookSlot=null;render();});
+  document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{bookSlot=b.dataset.slot;const keep=$("#br").value;render();$("#br").value=keep;});
+  $("#bookBtn").onclick=()=>{const d=nextWeekdays(5)[bookDay];S.bookings.push({date:d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}),time:bookSlot,reason:$("#br").value});toast("Booked for "+bookSlot);bookSlot=null;go("home");};
+};
+
+/* ask */
+VIEWS.ask=()=>`
+  <div class="grid-2">
+    <div class="card">
+      <h2>Send a question</h2>
+      <form id="askForm" style="display:flex;flex-direction:column;gap:12px" novalidate>
+        <div class="field"><label for="as">Subject</label><input type="text" id="as" placeholder="For example: Credit transfer from diploma"></div>
+        <div class="field"><label for="am">Your question</label><textarea id="am" placeholder="Write your question"></textarea></div>
+        <div id="askErr" class="err hidden"></div>
+        <div><button class="btn primary" type="submit">Send to the office</button></div>
+      </form>
+      <p class="muted small">Check the <a href="#" data-go="faq" style="color:var(--navy-2)">FAQ</a> first. Many answers are already there.</p>
+    </div>
+    <div class="card">
+      <h2>My questions</h2>
+      <div class="list">${S.questions.map(q=>`<div class="li" style="flex-direction:column;align-items:stretch;gap:6px"><div class="row between"><b>${esc(q.subj)}</b>${q.reply?'<span class="pill p-ok">Answered</span>':'<span class="pill p-warn">Waiting for reply</span>'}</div><div class="muted small">${esc(q.msg)} · ${esc(q.date)}</div>${q.reply?`<div style="background:var(--bg);border-radius:8px;padding:9px 11px;font-size:14px"><b class="small">Faculty office:</b> ${esc(q.reply)}</div>`:''}</div>`).join("")}</div>
+    </div>
+  </div>`;
+BIND.ask=()=>{$("#askForm").addEventListener("submit",e=>{e.preventDefault();const s=$("#as").value.trim(),m=$("#am").value.trim();if(!s||!m){const er=$("#askErr");er.textContent="Add a subject and your question.";er.classList.remove("hidden");return;}S.questions.unshift({subj:s,msg:m,date:"16 Nov",reply:null});toast("Question sent to the faculty office");render();});};
+
+/* faq */
+VIEWS.faq=()=>`
+  <div class="card" style="max-width:820px">
+    <div class="field"><label for="fq">Search procedures and deadlines</label><input type="text" id="fq" placeholder="Try: deadline, letter, claim, Malay"></div>
+    <div id="faqList"></div>
+  </div>`;
+BIND.faq=()=>{
+  const draw=()=>{const q=$("#fq").value.trim().toLowerCase();const m=FAQ.filter(f=>!q||(f.q+" "+f.a).toLowerCase().includes(q));
+    $("#faqList").innerHTML=m.length?m.map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join(""):`<div class="empty">No answers match "${esc(q)}". <a href="#" data-go="${S.user.role==='student'?'ask':'faq'}" style="color:var(--navy-2)">Ask the office instead</a>.</div>`;};
+  $("#fq").addEventListener("input",draw);draw();
+};
+
+/* browse lost & found */
+let fCat="All", fKind="All", fQ="";
+VIEWS.browse=()=>{
+  const cats=["All",...new Set(S.items.map(i=>i.cat))];
+  return `
+  <div class="card">
+    <div class="row between"><div class="field" style="flex:1;min-width:220px"><label for="bq">Search items</label><input type="text" id="bq" placeholder="Charger, bottle, card..." value="${esc(fQ)}"></div><button class="btn primary" data-go="report" style="align-self:flex-end">Report an item</button></div>
+    <div class="row between"><div class="chips">${["All","Found","Lost"].map(k=>`<button class="chip${fKind===k?' on':''}" data-kind="${k}">${k==="All"?"All posts":k+" items"}</button>`).join("")}</div>
+    <div class="chips">${cats.map(c=>`<button class="chip${fCat===c?' on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>
+  </div>
+  <div class="items" id="itemGrid"></div>`;
+};
+function drawItems(){
+  const q=fQ.toLowerCase();
+  const list=S.items.filter(i=>(fCat==="All"||i.cat===fCat)&&(fKind==="All"||i.kind===fKind)&&(!q||(i.name+" "+i.loc+" "+i.desc).toLowerCase().includes(q)));
+  $("#itemGrid").innerHTML=list.length?list.map(i=>`
+    <div class="item">
+      <div class="thumb">${i.img?`<img src="${i.img}" alt="${esc(i.name)}">`:CAT_ICON[i.cat]||CAT_ICON.Others}</div>
+      <div class="item-body"><div class="row between"><span class="pill ${i.kind==='Found'?'p-ok':'p-bad'}">${i.kind}</span>${itemPill(i.status)}</div><b>${esc(i.name)}</b><div class="meta">${esc(i.loc)} · ${esc(i.date)}</div><div class="small">${esc(i.desc)}</div></div>
+      <div class="item-foot">${i.kind==="Found"&&i.status==="Available"&&S.user.role==="student"?`<button class="btn small primary" data-claim="${i.id}">This is mine</button>`:i.kind==="Lost"&&S.user.role==="student"?`<button class="btn small" data-seen="${i.id}">I found this</button>`:'<span></span>'}<span class="muted small">${esc(i.cat)}</span></div>
+    </div>`).join(""):'<div class="empty" style="grid-column:1/-1">No items match these filters.</div>';
+  document.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claim(+b.dataset.claim));
+  document.querySelectorAll("[data-seen]").forEach(b=>b.onclick=()=>toast("Thanks. The owner has been notified to contact you."));
+}
+BIND.browse=()=>{
+  document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{fKind=b.dataset.kind;render();});
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{fCat=b.dataset.cat;render();});
+  $("#bq").addEventListener("input",e=>{fQ=e.target.value;drawItems();});
+  drawItems();
+};
+function claim(id){
+  const it=S.items.find(i=>i.id===id);
+  modal(`
+    <div class="row between"><h2>Claim: ${esc(it.name)}</h2><button class="btn small ghost" data-close>Close</button></div>
+    <p class="muted small">Found at ${esc(it.loc)} on ${esc(it.date)}. Describe something only the owner would know. The faculty office checks your proof before releasing the item.</p>
+    <div class="field"><label for="cp">Proof of ownership</label><textarea id="cp" placeholder="Marks, stickers, contents, or where and when you lost it"></textarea></div>
+    <div class="field"><label for="cf">Supporting photo (optional)</label><input type="file" id="cf" accept="image/*"></div>
+    <div id="cErr" class="err hidden"></div>
+    <div class="row"><button class="btn primary" id="cGo">Submit claim</button><button class="btn ghost" data-close>Cancel</button></div>`);
+  $("#cGo").onclick=()=>{const p=$("#cp").value.trim();if(p.length<10){const e=$("#cErr");e.textContent="Add a little more detail so the office can verify it.";e.classList.remove("hidden");return;}
+    it.status="Claim pending";S.claims.push({id:"CLM-0"+(32+S.claims.length),item:id,by:S.user.name,proof:p,status:"Pending"});closeModal();toast("Claim submitted. The office will review it.");render();};
+}
+
+/* report */
+VIEWS.report=()=>`
+  <div class="card" style="max-width:760px">
+    <div><h2>Report a lost or found item</h2><p class="muted small" style="margin-top:4px">Your post appears in Browse items straight away. Found items should be handed in to the faculty office counter.</p></div>
+    <form id="repForm" class="form-grid" novalidate>
+      <div class="field full"><label>Is this an item you lost or found?</label><div class="seg" style="max-width:320px"><button type="button" class="on" id="kFound">I found it</button><button type="button" id="kLost">I lost it</button></div></div>
+      <div class="field"><label for="rn">Item name</label><input type="text" id="rn" placeholder="For example: grey Casio calculator"></div>
+      <div class="field"><label for="rc">Category</label><select id="rc">${Object.keys(CAT_ICON).map(c=>`<option>${c}</option>`).join("")}</select></div>
+      <div class="field"><label for="rl">Location</label><select id="rl"><option>Makmal 3, Block B</option><option>Bilik Kuliah DK1</option><option>Bilik Tutorial 2</option><option>Cafeteria FCSIT</option><option>Library level 2</option><option>Lobby, Block A</option><option>Car park near Block A</option></select></div>
+      <div class="field"><label for="rd">Date</label><input type="date" id="rd"></div>
+      <div class="field full"><label for="rds">Description</label><textarea id="rds" placeholder="Colour, brand, marks, contents"></textarea></div>
+      <div class="field full"><label for="rp">Photo (optional)</label><input type="file" id="rp" accept="image/*"><img id="rpPrev" alt="Photo preview" class="hidden" style="max-width:180px;margin-top:8px;border-radius:8px;border:1px solid var(--line)"></div>
+      <div id="repErr" class="err hidden full"></div>
+      <div class="full row"><button class="btn primary" type="submit">Post item</button><button class="btn ghost" type="button" data-go="browse">Cancel</button></div>
+    </form>
+  </div>`;
+BIND.report=()=>{
+  let kind="Found", img=null;
+  const setK=k=>{kind=k;$("#kFound").classList.toggle("on",k==="Found");$("#kLost").classList.toggle("on",k==="Lost");};
+  $("#kFound").onclick=()=>setK("Found");$("#kLost").onclick=()=>setK("Lost");
+  $("#rd").valueAsDate=new Date();
+  $("#rp").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{img=r.result;$("#rpPrev").src=img;$("#rpPrev").classList.remove("hidden");};r.readAsDataURL(f);});
+  $("#repForm").addEventListener("submit",e=>{e.preventDefault();const n=$("#rn").value.trim();if(!n){const er=$("#repErr");er.textContent="Give the item a name.";er.classList.remove("hidden");return;}
+    const d=$("#rd").value?new Date($("#rd").value).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"Today";
+    S.items.unshift({id:Date.now(),kind,name:n,cat:$("#rc").value,loc:$("#rl").value,date:d,status:kind==="Found"?"Available":"Searching",desc:$("#rds").value.trim()||"No description.",img});
+    fCat="All";fKind="All";fQ="";toast("Item posted");go("browse");});
+};
+
+/* exchange */
+VIEWS.exchange=()=>`
+  <p class="muted">Seniors pass on textbooks and lab kits to juniors for free. Request an item and collect it from the faculty office.</p>
+  <div class="items">${S.exchange.map(x=>`
+    <div class="item"><div class="thumb">${CAT_ICON[x.cat]}</div>
+      <div class="item-body"><div class="row between"><span class="pill p-info num">${esc(x.course)}</span>${itemPill(x.status)}</div><b>${esc(x.name)}</b><div class="meta">From a ${esc(x.owner.toLowerCase())} · Condition: ${esc(x.cond)}</div></div>
+      <div class="item-foot">${x.status==="Available"?`<button class="btn small primary" data-req="${x.id}">Request item</button>`:'<span class="muted small">Already requested</span>'}<span class="muted small">${esc(x.cat)}</span></div></div>`).join("")}</div>`;
+BIND.exchange=()=>{document.querySelectorAll("[data-req]").forEach(b=>b.onclick=()=>{const x=S.exchange.find(e=>e.id===+b.dataset.req);x.status="Requested";toast("Requested. You'll be told when to collect it.");render();});};
+
+/* admin */
+VIEWS.admin=()=>{
+  const pr=S.requests.filter(r=>r.step<3), pc=S.claims.filter(c=>c.status==="Pending");
+  return `
+  <div class="welcome"><div><p class="muted small">${esc(today())}</p><h1>Faculty office dashboard</h1></div>
+  <div class="row" style="gap:28px"><div class="stat"><b class="num">${pr.length}</b><span class="muted small">Letter requests to process</span></div><div class="stat"><b class="num">${pc.length}</b><span class="muted small">Claims to verify</span></div><div class="stat"><b class="num">${S.bookings.length}</b><span class="muted small">Counter bookings</span></div></div></div>
+  <div class="card"><h2>Letter requests</h2>
+    ${pr.length?`<div class="table-wrap"><table><thead><tr><th>Request</th><th>Letter</th><th>Purpose</th><th>Status</th><th></th></tr></thead><tbody>${pr.map(r=>`<tr><td class="num">${esc(r.id)}<div class="muted small">${esc(r.date)}</div></td><td>${esc(r.type)}</td><td>${esc(r.purpose)}</td><td>${stepPill(r.step)}</td><td><button class="btn small primary" data-adv="${esc(r.id)}">Move to ${STEPS[r.step+1]}</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">All letter requests are done.</div>'}
+  </div>
+  <div class="card"><h2>Lost &amp; Found claims</h2>
+    ${pc.length?pc.map(c=>{const it=S.items.find(i=>i.id===c.item);return `<div class="req"><div class="row between"><div><b>${esc(it.name)}</b><div class="muted small">${esc(c.id)} · claimed by ${esc(c.by)} · found at ${esc(it.loc)}</div></div><span class="pill p-warn">Needs verification</span></div><div style="background:var(--bg);border-radius:8px;padding:9px 11px;font-size:14px"><b class="small">Proof given:</b> ${esc(c.proof)}</div><div class="row"><button class="btn small primary" data-ok="${esc(c.id)}">Approve and release</button><button class="btn small" data-no="${esc(c.id)}">Reject</button></div></div>`}).join(""):'<div class="empty">No claims waiting.</div>'}
+  </div>`;
+};
+BIND.admin=()=>{
+  document.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>{const r=S.requests.find(x=>x.id===b.dataset.adv);r.step++;if(r.step===3)r.code="FCSIT-"+rnd(4)+"-2611";toast(r.id+" moved to "+STEPS[r.step]);render();});
+  document.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{const c=S.claims.find(x=>x.id===b.dataset.ok);c.status="Approved";S.items.find(i=>i.id===c.item).status="Returned";toast("Claim approved. Owner notified to collect.");render();});
+  document.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{const c=S.claims.find(x=>x.id===b.dataset.no);c.status="Rejected";S.items.find(i=>i.id===c.item).status="Available";toast("Claim rejected. Item is listed again.");render();});
+};
+
+/* survey */
+function bars(rows,max,fmt,hiN){return `<div class="bars">${rows.map((r,i)=>`<div class="bar-row"><span>${esc(r[0])}</span><div class="bar-track"><div class="bar-fill${i<hiN?' hi':''}" style="width:${(r[1]/max*100).toFixed(1)}%"></div></div><b class="num" style="text-align:right">${fmt(r[1])}</b></div>`).join("")}</div>`;}
+VIEWS.survey=()=>`
+  <div class="welcome"><div><h1>What FCSIT students told us</h1><p class="muted" style="margin-top:4px;max-width:70ch">Results from our Google Form survey (${SURVEY.n} responses). These results decided which features the prototype includes first.</p></div>
+  <div class="row" style="gap:28px"><div class="stat"><b class="num">${SURVEY.likely.toFixed(2)}<span class="muted" style="font-size:15px"> / 5</span></b><span class="muted small">Likely to use e-Counter</span></div><div class="stat"><b class="num">12 of 20</b><span class="muted small">Ranked letters #1</span></div></div></div>
+  <div class="grid-2">
+    <div class="card"><div><h2>Problems with the current counter</h2><p class="muted small">Average agreement, 1 to 5</p></div>${bars(SURVEY.pains,5,v=>v.toFixed(2),0)}</div>
+    <div class="card"><div><h2>Usefulness of planned features</h2><p class="muted small">Average rating, 1 to 5. Built in this prototype: all four.</p></div>${bars(SURVEY.useful,5,v=>v.toFixed(2),2)}</div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div><h2>Feature that matters most</h2><p class="muted small">Number of respondents</p></div>${bars(SURVEY.top,20,v=>v,1)}</div>
+    <div class="card"><div><h2>Extra features requested</h2><p class="muted small">Number of respondents who ticked each</p></div>${bars(SURVEY.extras,20,v=>v,2)}</div>
+  </div>
+  <div class="card"><h2>How the survey shaped the prototype</h2>
+    <div class="table-wrap"><table><thead><tr><th>Survey finding</th><th>Feature in this prototype</th><th>Status</th></tr></thead><tbody>
+      <tr><td>Letters ranked most important (12 of 20)</td><td>Request a letter, then view and download it</td><td><span class="pill p-ok">Built</span></td></tr>
+      <tr><td>Status unclear after submitting (4.60)</td><td>My requests with a four-step tracker</td><td><span class="pill p-ok">Built</span></td></tr>
+      <tr><td>Deadline reminders and booking each ticked by 9</td><td>Deadlines on Home, Book a counter slot</td><td><span class="pill p-ok">Built</span></td></tr>
+      <tr><td>Hard to find procedures (4.70)</td><td>Searchable FAQ and Ask the office</td><td><span class="pill p-ok">Built</span></td></tr>
+      <tr><td>History of past requests (6)</td><td>My requests keeps every past letter</td><td><span class="pill p-ok">Built</span></td></tr>
+      <tr><td>QR code on letters (6)</td><td>Verification code on each letter; QR next</td><td><span class="pill p-warn">Partly</span></td></tr>
+      <tr><td>Malay and English (5)</td><td>Letters can be issued in either language; full interface next</td><td><span class="pill p-warn">Partly</span></td></tr>
+      <tr><td>AI chatbot (2)</td><td>Low demand, so left for later</td><td><span class="pill p-info">Later</span></td></tr>
+    </tbody></table></div>
+  </div>`;
+
+})();
+</script>
+</body>
+</html>
