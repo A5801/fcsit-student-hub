@@ -89,6 +89,10 @@ textarea{min-height:90px;resize:vertical}
 .seg button{border:0;background:transparent;padding:8px;border-radius:7px;cursor:pointer;font-weight:500;color:var(--muted)}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .err{background:var(--bad-soft);color:var(--bad);padding:9px 12px;border-radius:8px;font-size:14px}
+.auth-pane{display:flex;flex-direction:column;gap:16px}.auth-pane.hidden{display:none}
+.btn.wide{justify-content:center;padding:11px}
+.center{text-align:center}
+.ok-msg{background:var(--ok-soft);color:var(--ok);padding:9px 12px;border-radius:8px;font-size:14px}
 .demo-box{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:8px;font-size:13px}
 .demo-box code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--bg);padding:1px 5px;border-radius:4px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -198,29 +202,56 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
       <li><div class="dot">2</div><div><b>Status tracking.</b> <span>See where each request is, from submitted to ready for collection.</span></div></li>
       <li><div class="dot">3</div><div><b>No more queues.</b> <span>Book a counter slot or ask the office a question online.</span></div></li>
     </ul>
-    <p class="brand-foot">WIA2006 prototype by Group SAD GUYS. Demo data only.</p>
+    <p class="brand-foot">WIA2006 prototype by Group SAD GUYS. Sign-in is real; requests and bookings are sample data.</p>
   </div>
   <div class="login-panel">
-    <form class="login-card" id="loginForm" novalidate>
-      <div>
-        <h2>Sign in</h2>
-        <p class="muted small" style="margin-top:4px">Student course prototype, not an official UM system. Use the demo accounts below and never enter your real password.</p>
+    <div class="login-card">
+      <div id="authBusy" class="muted small">Connecting to the sign-in service...</div>
+
+      <!-- SIGN IN -->
+      <form id="fSignin" class="auth-pane hidden" novalidate>
+        <div><h2>Sign in</h2><p class="muted small" style="margin-top:4px">Use the account you created with your UM email.</p></div>
+        <div class="err hidden" role="alert" data-err></div>
+        <div class="field"><label for="siEmail">UM email</label><input type="email" id="siEmail" placeholder="matric@siswa.um.edu.my" autocomplete="username"></div>
+        <div class="field"><label for="siPw">Password</label><input type="password" id="siPw" placeholder="Password" autocomplete="current-password"></div>
+        <div class="row between small"><span></span><a href="#" data-pane="fReset" style="color:var(--navy-2)">Forgot password?</a></div>
+        <button class="btn primary wide" type="submit">Sign in</button>
+        <p class="small muted center">New here? <a href="#" data-pane="fSignup" style="color:var(--navy-2);font-weight:600">Create an account</a></p>
+      </form>
+
+      <!-- SIGN UP -->
+      <form id="fSignup" class="auth-pane hidden" novalidate>
+        <div><h2>Create your account</h2><p class="muted small" style="margin-top:4px">Students use their <b>@siswa.um.edu.my</b> email. Faculty office staff use <b>@um.edu.my</b>.</p></div>
+        <div class="err hidden" role="alert" data-err></div>
+        <div class="field"><label for="suName">Full name</label><input type="text" id="suName" placeholder="As on your matric card" autocomplete="name"></div>
+        <div class="field"><label for="suEmail">UM email</label><input type="email" id="suEmail" placeholder="matric@siswa.um.edu.my" autocomplete="email"></div>
+        <div class="field"><label for="suPw">Password</label><input type="password" id="suPw" placeholder="At least 8 characters" autocomplete="new-password"></div>
+        <div class="field"><label for="suPw2">Confirm password</label><input type="password" id="suPw2" placeholder="Type it again" autocomplete="new-password"></div>
+        <button class="btn primary wide" type="submit">Create account</button>
+        <p class="small muted center">Already have an account? <a href="#" data-pane="fSignin" style="color:var(--navy-2);font-weight:600">Sign in</a></p>
+      </form>
+
+      <!-- VERIFY -->
+      <div id="fVerify" class="auth-pane hidden">
+        <div><h2>Check your UM inbox</h2><p class="muted small" style="margin-top:4px">We sent a verification link to <b id="vEmail"></b>. Open it, then come back and press the button below. Check Junk or Spam if you don't see it.</p></div>
+        <div class="err hidden" role="alert" data-err></div>
+        <div class="ok-msg hidden" data-ok></div>
+        <button class="btn primary wide" id="vDone" type="button">I've verified my email</button>
+        <div class="row between small"><a href="#" id="vResend" style="color:var(--navy-2)">Resend the email</a><a href="#" id="vOut" style="color:var(--navy-2)">Use a different account</a></div>
       </div>
-      <div class="seg" role="tablist" aria-label="Account type">
-        <button type="button" id="roleStudent" class="on" role="tab" aria-selected="true">Student</button>
-        <button type="button" id="roleAdmin" role="tab" aria-selected="false">Faculty office</button>
-      </div>
-      <div id="loginErr" class="err hidden" role="alert"></div>
-      <div class="field"><label for="email">UM email</label><input type="email" id="email" placeholder="matric@siswa.um.edu.my" autocomplete="username"></div>
-      <div class="field"><label for="pw">Password</label><input type="password" id="pw" placeholder="Password" autocomplete="current-password"></div>
-      <div class="row between small"><label class="row" style="margin:0;font-weight:400;gap:6px" for="remember"><input type="checkbox" id="remember" checked> Keep me signed in</label><a href="#" id="forgot" style="color:var(--navy-2)">Forgot password?</a></div>
-      <button class="btn primary" type="submit" style="justify-content:center;padding:11px">Sign in</button>
-      <div class="demo-box">
-        <b>Demo accounts</b>
-        <div class="row between"><span>Student: <code>24012345@siswa.um.edu.my</code> / <code>demo123</code></span><button type="button" class="btn small" id="fillStudent">Use</button></div>
-        <div class="row between"><span>Office: <code>office.fcsit@um.edu.my</code> / <code>demo123</code></span><button type="button" class="btn small" id="fillAdmin">Use</button></div>
-      </div>
-    </form>
+
+      <!-- RESET -->
+      <form id="fReset" class="auth-pane hidden" novalidate>
+        <div><h2>Reset your password</h2><p class="muted small" style="margin-top:4px">Enter your UM email and we'll send you a link to choose a new password.</p></div>
+        <div class="err hidden" role="alert" data-err></div>
+        <div class="ok-msg hidden" data-ok></div>
+        <div class="field"><label for="rsEmail">UM email</label><input type="email" id="rsEmail" placeholder="matric@siswa.um.edu.my" autocomplete="email"></div>
+        <button class="btn primary wide" type="submit">Send reset link</button>
+        <p class="small muted center"><a href="#" data-pane="fSignin" style="color:var(--navy-2);font-weight:600">Back to sign in</a></p>
+      </form>
+
+      <p class="small muted center">WIA2006 student prototype. Not an official UM system.</p>
+    </div>
   </div>
 </section>
 
@@ -262,10 +293,6 @@ const I = {
 
 
 /* ---------------- data ---------------- */
-const USERS = {
-  "24012345@siswa.um.edu.my":{pw:"demo123",role:"student",name:"Nur Aina Binti Hassan",sub:"Year 2 · Software Engineering",init:"NA"},
-  "office.fcsit@um.edu.my":{pw:"demo123",role:"admin",name:"FCSIT Faculty Office",sub:"Administrator",init:"FO"}
-};
 const LETTER_TYPES = ["Confirmation of student status","Industrial training (LI) support letter","Visa / immigration support letter","Scholarship or sponsor verification","Official transcript request"];
 const STEPS = ["Submitted","Under review","Approved","Ready"];
 const S = {
@@ -315,30 +342,17 @@ function today(){const d=new Date();return d.toLocaleDateString("en-GB",{day:"nu
 function stepPill(step){return ['<span class="pill p-info">Submitted</span>','<span class="pill p-warn">Under review</span>','<span class="pill p-gold">Approved</span>','<span class="pill p-ok">Ready to download</span>'][step];}
 function rnd(n){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
 
-/* ---------------- login ---------------- */
-let role="student";
-function setRole(r){role=r;$("#roleStudent").classList.toggle("on",r==="student");$("#roleAdmin").classList.toggle("on",r==="admin");$("#roleStudent").setAttribute("aria-selected",r==="student");$("#roleAdmin").setAttribute("aria-selected",r==="admin");$("#email").placeholder=r==="student"?"matric@siswa.um.edu.my":"name@um.edu.my";}
-$("#roleStudent").onclick=()=>setRole("student");
-$("#roleAdmin").onclick=()=>setRole("admin");
-$("#fillStudent").onclick=()=>{setRole("student");$("#email").value="24012345@siswa.um.edu.my";$("#pw").value="demo123";};
-$("#fillAdmin").onclick=()=>{setRole("admin");$("#email").value="office.fcsit@um.edu.my";$("#pw").value="demo123";};
-$("#forgot").onclick=e=>{e.preventDefault();showErr("Password resets go through UM's SSO. For this demo, use the accounts below.");};
-function showErr(m){const e=$("#loginErr");e.textContent=m;e.classList.remove("hidden");}
-$("#loginForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const em=$("#email").value.trim().toLowerCase(), pw=$("#pw").value;
-  if(!em||!pw) return showErr("Enter your UM email and password.");
-  if(!/@(siswa\.)?um\.edu\.my$/.test(em)) return showErr("Use your UM email, ending in @siswa.um.edu.my or @um.edu.my.");
-  const u=USERS[em];
-  if(!u||u.pw!==pw) return showErr("That email and password don't match. Try a demo account below.");
-  if(u.role!==role) return showErr(u.role==="admin"?"This is a faculty office account. Switch to Faculty office above.":"This is a student account. Switch to Student above.");
-  $("#loginErr").classList.add("hidden");
-  S.user=u; S.view=u.role==="admin"?"admin":"home";
-  $("#login").classList.add("hidden"); $("#hub").classList.remove("hidden");
-  $("#whoName").textContent=u.name; $("#whoSub").textContent=u.sub; $("#whoInit").textContent=u.init;
-  render();
-});
-$("#logout").onclick=()=>{S.user=null;$("#hub").classList.add("hidden");$("#login").classList.remove("hidden");$("#pw").value="";window.scrollTo(0,0);};
+/* ---------------- session (called by the Firebase module below) ---------------- */
+window.HUB={
+  enter(u){
+    S.user=u; S.view=u.role==="admin"?"admin":"home";
+    $("#login").classList.add("hidden"); $("#hub").classList.remove("hidden");
+    $("#whoName").textContent=u.name; $("#whoSub").textContent=u.sub; $("#whoInit").textContent=u.init;
+    render(); window.scrollTo(0,0);
+  },
+  exit(){S.user=null;$("#hub").classList.add("hidden");$("#login").classList.remove("hidden");window.scrollTo(0,0);}
+};
+$("#logout").onclick=()=>{ if(window.AUTH) window.AUTH.signOut(); else window.HUB.exit(); };
 
 /* ---------------- nav ---------------- */
 function navDef(){
@@ -447,7 +461,7 @@ VIEWS.requests=()=>`
   </div>`).join("")}`;
 BIND.requests=()=>{document.querySelectorAll("[data-view-letter]").forEach(b=>b.onclick=()=>showLetter(b.dataset.viewLetter));};
 function showLetter(id){
-  const r=S.requests.find(x=>x.id===id);const u=USERS["24012345@siswa.um.edu.my"];
+  const r=S.requests.find(x=>x.id===id);const u=S.user;
   const ms=r.lang==="Malay";
   modal(`
     <div class="row between"><h2>${esc(r.type)}</h2><button class="btn small ghost" data-close>Close</button></div>
@@ -455,7 +469,7 @@ function showLetter(id){
       <div class="lh"><div><b>Universiti Malaya</b><div style="font-size:12px">Faculty of Computer Science &amp; Information Technology</div></div><div style="font-size:12px;text-align:right">Ref: ${esc(r.id)}<br>${esc(r.date)}</div></div>
       <p>${ms?"Kepada Sesiapa Yang Berkenaan,":"To Whom It May Concern,"}</p>
       <p><b>${esc(r.type.toUpperCase())}</b></p>
-      <p>${ms?`Dengan ini disahkan bahawa <b>${esc(u.name)}</b> (No. Matrik 24012345) ialah pelajar berdaftar sepenuh masa di Fakulti Sains Komputer dan Teknologi Maklumat, Universiti Malaya, bagi Semester 1, Sesi 2026/2027.`:`This is to confirm that <b>${esc(u.name)}</b> (Matric No. 24012345) is a registered full-time student of the Faculty of Computer Science &amp; Information Technology, Universiti Malaya, for Semester 1, Session 2026/2027.`}</p>
+      <p>${ms?`Dengan ini disahkan bahawa <b>${esc(u.name)}</b> (No. Matrik ${esc(u.matric)}) ialah pelajar berdaftar sepenuh masa di Fakulti Sains Komputer dan Teknologi Maklumat, Universiti Malaya, bagi Semester 1, Sesi 2026/2027.`:`This is to confirm that <b>${esc(u.name)}</b> (Matric No. ${esc(u.matric)}) is a registered full-time student of the Faculty of Computer Science &amp; Information Technology, Universiti Malaya, for Semester 1, Session 2026/2027.`}</p>
       <p>${ms?"Surat ini dikeluarkan atas permintaan pelajar untuk tujuan: ":"This letter is issued at the student's request for the purpose of: "}${esc(r.purpose)}.</p>
       <p>${ms?"Sekian, terima kasih.":"Thank you."}<br><br><i>Deputy Dean (Undergraduate)</i><br>FCSIT, Universiti Malaya</p>
       <div class="verify">Verification code <b>${esc(r.code)}</b>. Employers can confirm this letter with the faculty office.</div>
@@ -567,6 +581,125 @@ VIEWS.survey=()=>`
   </div>`;
 
 })();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  sendEmailVerification, sendPasswordResetEmail, updateProfile, signOut, reload, setPersistence, browserLocalPersistence }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC_Ir7IzQfWSC7_c86MVVQUY_BCAlbvOrc",
+  authDomain: "fcsit-student-hub.firebaseapp.com",
+  projectId: "fcsit-student-hub",
+  storageBucket: "fcsit-student-hub.firebasestorage.app",
+  messagingSenderId: "40863197909",
+  appId: "1:40863197909:web:a6d1fe420a071f670f105c"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+await setPersistence(auth, browserLocalPersistence).catch(()=>{});
+window.AUTH = { signOut: () => signOut(auth) };
+
+const $ = s => document.querySelector(s);
+const STUDENT = /^[^@\s]+@siswa\.um\.edu\.my$/i, STAFF = /^[^@\s]+@um\.edu\.my$/i;
+const roleOf = em => STUDENT.test(em) ? "student" : STAFF.test(em) ? "admin" : null;
+
+function show(id){
+  document.querySelectorAll(".auth-pane").forEach(p=>p.classList.add("hidden"));
+  $("#authBusy").classList.add("hidden");
+  const p=$("#"+id); p.classList.remove("hidden");
+  p.querySelectorAll("[data-err],[data-ok]").forEach(x=>x.classList.add("hidden"));
+}
+function err(id,m){const e=$("#"+id+" [data-err]");e.textContent=m;e.classList.remove("hidden");const o=$("#"+id+" [data-ok]");if(o)o.classList.add("hidden");}
+function ok(id,m){const e=$("#"+id+" [data-ok]");e.textContent=m;e.classList.remove("hidden");$("#"+id+" [data-err]").classList.add("hidden");}
+function busy(form,on,label){const b=form.querySelector("button.primary");if(!b)return;if(on){b.dataset.t=b.textContent;b.textContent=label||"Please wait...";b.disabled=true;}else{b.textContent=b.dataset.t||b.textContent;b.disabled=false;}}
+function msg(e){
+  const c=(e&&e.code)||"";
+  return ({
+    "auth/email-already-in-use":"An account with this email already exists. Sign in instead, or reset your password.",
+    "auth/invalid-credential":"That email and password don't match. Check them, or reset your password.",
+    "auth/wrong-password":"That email and password don't match. Check them, or reset your password.",
+    "auth/user-not-found":"No account uses this email yet. Create one first.",
+    "auth/invalid-email":"That email address isn't valid.",
+    "auth/weak-password":"Choose a stronger password with at least 8 characters.",
+    "auth/too-many-requests":"Too many attempts. Wait a few minutes and try again.",
+    "auth/network-request-failed":"Can't reach the sign-in service. Check your internet connection.",
+    "auth/user-disabled":"This account has been disabled."
+  })[c] || ("Something went wrong ("+(c||e.message||"unknown")+"). Try again.");
+}
+function profile(u){
+  const em=u.email.toLowerCase(), role=roleOf(em), local=em.split("@")[0];
+  const name=(u.displayName||local).trim();
+  const init=name.split(/\s+/).filter(w=>/^[A-Za-z]/.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join("")||local.slice(0,2).toUpperCase();
+  return { name, email:em, role, init, matric: local.toUpperCase(),
+    sub: role==="admin" ? "Faculty office · "+em : "Student · "+em };
+}
+
+document.querySelectorAll("[data-pane]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();show(a.dataset.pane);
+  const from=document.activeElement; const em=($("#siEmail").value||$("#suEmail").value||"").trim();
+  if(a.dataset.pane==="fReset"&&em) $("#rsEmail").value=em;}));
+
+// sign in
+$("#fSignin").addEventListener("submit",async e=>{
+  e.preventDefault(); const f=e.target;
+  const em=$("#siEmail").value.trim().toLowerCase(), pw=$("#siPw").value;
+  if(!em||!pw) return err("fSignin","Enter your UM email and password.");
+  if(!roleOf(em)) return err("fSignin","Use your UM email, ending in @siswa.um.edu.my (students) or @um.edu.my (staff).");
+  busy(f,true,"Signing in...");
+  try{ await signInWithEmailAndPassword(auth,em,pw); }
+  catch(x){ err("fSignin",msg(x)); }
+  finally{ busy(f,false); }
+});
+
+// sign up
+$("#fSignup").addEventListener("submit",async e=>{
+  e.preventDefault(); const f=e.target;
+  const name=$("#suName").value.trim(), em=$("#suEmail").value.trim().toLowerCase(), pw=$("#suPw").value, pw2=$("#suPw2").value;
+  if(name.length<3) return err("fSignup","Enter your full name.");
+  if(!roleOf(em)) return err("fSignup","Only UM emails can register: @siswa.um.edu.my for students or @um.edu.my for staff.");
+  if(pw.length<8) return err("fSignup","Your password needs at least 8 characters.");
+  if(pw!==pw2) return err("fSignup","The two passwords don't match.");
+  busy(f,true,"Creating account...");
+  try{
+    const cred=await createUserWithEmailAndPassword(auth,em,pw);
+    await updateProfile(cred.user,{displayName:name});
+    await sendEmailVerification(cred.user);
+  }catch(x){ err("fSignup",msg(x)); }
+  finally{ busy(f,false); }
+});
+
+// verify
+$("#vDone").addEventListener("click",async()=>{
+  const u=auth.currentUser; if(!u) return show("fSignin");
+  try{ await reload(u); }catch(x){ return err("fVerify",msg(x)); }
+  if(auth.currentUser.emailVerified) window.HUB.enter(profile(auth.currentUser));
+  else err("fVerify","Your email isn't verified yet. Open the link in the email first, then press this button again.");
+});
+$("#vResend").addEventListener("click",async e=>{
+  e.preventDefault(); const u=auth.currentUser; if(!u) return;
+  try{ await sendEmailVerification(u); ok("fVerify","Sent again. Check your inbox, and the Junk or Spam folder."); }
+  catch(x){ err("fVerify",msg(x)); }
+});
+$("#vOut").addEventListener("click",e=>{e.preventDefault();signOut(auth);});
+
+// reset
+$("#fReset").addEventListener("submit",async e=>{
+  e.preventDefault(); const f=e.target; const em=$("#rsEmail").value.trim().toLowerCase();
+  if(!roleOf(em)) return err("fReset","Enter your UM email address.");
+  busy(f,true,"Sending...");
+  try{ await sendPasswordResetEmail(auth,em); ok("fReset","If an account uses "+em+", a reset link is on its way. Check your inbox and Junk folder."); }
+  catch(x){ err("fReset",msg(x)); }
+  finally{ busy(f,false); }
+});
+
+onAuthStateChanged(auth,u=>{
+  if(!u){ window.HUB.exit(); show("fSignin"); return; }
+  if(!roleOf(u.email||"")){ signOut(auth); return; }
+  if(!u.emailVerified){ window.HUB.exit(); $("#vEmail").textContent=u.email; show("fVerify"); return; }
+  window.HUB.enter(profile(u));
+});
 </script>
 </body>
 </html>
